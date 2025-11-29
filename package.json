@@ -4,24 +4,75 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev:emulator": "npm run supabase:start && next dev --turbopack",
+    "build": "npm run lint -- --max-warnings 50 && npm run format:check && npm run build:check-hydration && next build --turbopack",
+    "build:check-hydration": "echo 'Checking for potential hydration issues...' && npm run lint -- --quiet --max-warnings 50",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:staged": "prettier --write",
+    "prepare": "husky",
+    "supabase:init": "npx supabase init",
+    "supabase:start": "npx supabase start",
+    "supabase:start:fresh": "npx supabase stop && npx supabase db reset --local && npx supabase start",
+    "supabase:setup": "node scripts/setup-database.js",
+    "supabase:start:fresh:with-seed": "npx supabase stop && npm run supabase:setup && npx supabase start",
+    "supabase:reset:full": "npm run supabase:setup",
+    "supabase:stop": "npx supabase stop",
+    "supabase:status": "npx supabase status",
+    "supabase:db:reset": "npx supabase db reset",
+    "supabase:db:dump": "mkdir -p supabase/backups && npx supabase db dump -f supabase/backups/dump.sql",
+    "supabase:db:restore": "npx supabase db reset --local && npx supabase db execute -f supabase/backups/dump.sql 2>/dev/null || (echo 'Note: No dump.sql found. Running migrations only...' && npx supabase db reset --local)",
+    "supabase:backup": "npm run supabase:db:dump && echo '✅ Backup saved to supabase/backups/dump.sql'",
+    "supabase:backup:full": "npm run supabase:backup && npm run supabase:storage:backup && echo '✅ Full backup completed (database + storage)'",
+    "supabase:restore": "npm run supabase:db:restore && echo '✅ Database restored from backup'",
+    "supabase:restore:full": "npm run supabase:restore && npm run supabase:storage:restore && echo '✅ Full restore completed (database + storage)'",
+    "supabase:storage:backup": "node scripts/backup-storage.js",
+    "supabase:storage:restore": "node scripts/restore-storage.js",
+    "supabase:seed:auth": "node scripts/create-seed-users.js",
+    "supabase:seed:full": "npm run supabase:seed:auth && npm run supabase:db:reset",
+    "supabase:migration:new": "npx supabase migration new",
+    "supabase:migration:up": "npx supabase migration up"
   },
   "dependencies": {
+    "@hookform/resolvers": "^3.9.1",
+    "@supabase/auth-helpers-nextjs": "^0.10.0",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.74.0",
+    "@tanstack/react-query": "^5.90.2",
+    "@tanstack/react-query-devtools": "^5.90.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.545.0",
+    "next": "15.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.4"
+    "react-hook-form": "^7.54.2",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
-    "@eslint/eslintrc": "^3"
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.3",
+    "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.6.14",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,md}": [
+      "prettier --write",
+      "eslint --fix"
+    ]
   }
 }

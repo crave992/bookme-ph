@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase backups (optional - remove this line if you want to commit backups)
+supabase/backups/*.sql
+supabase/backups/storage/
+!supabase/backups/.gitkeep
